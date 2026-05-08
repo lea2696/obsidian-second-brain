@@ -11,7 +11,7 @@
         │                   │
         ▼                   ▼
    ┌─────────┐      ┌─────────────┐
-   │  PARA    │      │ 10 Slash    │
+   │  PARA    │      │ 11 Slash    │
    │Structure │      │ Commands    │
    │  + Zk    │      │ 6 Templates │
    └─────────┘      └─────────────┘
@@ -24,21 +24,34 @@
 git clone https://github.com/lea2696/obsidian-second-brain.git
 cd obsidian-second-brain
 
-# 2. Correr el setup interactivo
+# 2. Correr el setup interactivo (personaliza el vault)
 ./setup.sh
 
 # 3. Abrir Obsidian → "Open folder as vault" → seleccionar el vault creado
-#    Instalar los plugins (la guía está en System/plugin-setup-guide.md)
+#    Instalar los plugins (guía: System/plugin-setup-guide.md)
 
-# 4. Probar
+# 4. Configurar Obsidian MCP
+claude mcp add obsidian -- npx -y obsidian-mcp ~/Obsidian/Work
+
+# 5. Probar
 cd ~/Obsidian/Work  # o donde hayas creado el vault
 claude
 > /today
 ```
 
+## What does `setup.sh` do?
+
+El script solo personaliza el vault local:
+- Pregunta tu nombre, proyectos activos, y team members
+- Copia `vault/` al destino elegido
+- Crea la estructura de carpetas por proyecto
+- Reemplaza placeholders en CLAUDE.md y templates
+
+**No** configura MCPs, plugins, Git, ni instala skills globales. Eso se hace manualmente.
+
 ## What's Included
 
-### 10 Slash Commands
+### 11 Slash Commands
 
 | Command | Qué hace |
 |---------|----------|
@@ -52,6 +65,7 @@ claude
 | `/wrapup` | Resumen de fin de día |
 | `/notion-sync` | Sincronizar una nota con Notion |
 | `/init` | Crear un nuevo proyecto con estructura completa |
+| `/setup-guide` | Asistente de onboarding y configuración |
 
 ### 6 Templates (Templater)
 
@@ -108,40 +122,65 @@ cp -R vault/ ~/Obsidian/Work/
 mkdir -p ~/Obsidian/Work/01-Projects/mi-proyecto/{meetings,prds,dailys,planning,decisions,tickets}
 
 # Editar CLAUDE.md — reemplazar placeholders
-# {{USER_NAME}}, {{PROJECTS}}, {{TEAM_MEMBERS}}
-
-# Configurar MCPVault
-# Agregar a ~/.claude/settings.json:
-# "obsidian": { "command": "npx", "args": ["-y", "obsidian-mcp", "~/Obsidian/Work"] }
+# {{USER_NAME}} y llenar los bloques MANAGED PROJECTS / MANAGED TEAM
 ```
 
-## MCPs
+## Configuración Manual (post-setup)
+
+Estas tareas se hacen después de correr `setup.sh`, siguiendo la guía:
+
+### Plugins de Obsidian
+
+| Plugin | Para qué | Requerido |
+|--------|----------|-----------|
+| [Dataview](https://github.com/blacksmithgu/obsidian-dataview) | Queries dinámicas en el Dashboard | Si |
+| [Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) | Gestión avanzada de tareas | Si |
+| [Templater](https://github.com/SilentVoid13/Templater) | Templates con lógica | Si |
+| [Calendar](https://github.com/liamcain/obsidian-calendar-plugin) | Vista de calendario | Si |
+| [Periodic Notes](https://github.com/liamcain/obsidian-periodic-notes) | Notas periódicas automáticas | Si |
+| [QuickAdd](https://github.com/chhoumann/quickadd) | Macros y captura rápida | Opcional |
+| [Git](https://github.com/Vinzent03/obsidian-git) | Auto-backup a GitHub | Opcional |
+
+### MCPs
 
 | MCP | Para qué | Cómo configurar |
 |-----|----------|-----------------|
-| **MCPVault** (obsidian-mcp) | Lee/escribe el vault desde Claude Code | `setup.sh` lo configura, o agregar a `~/.claude/settings.json` |
+| **Obsidian MCP** | Lee/escribe el vault desde Claude Code | `claude mcp add obsidian -- npx -y obsidian-mcp /path/to/vault` |
 | **Granola** | Importa transcripciones de meetings | `claude mcp add granola -- npx -y @anthropic-ai/claude-code-mcp-server --server=granola` |
-| **Notion** | Sincroniza con Notion workspace | Conectar desde Claude.ai → Settings → Connected Apps → Notion |
+| **Notion** | Sincroniza con Notion workspace | Conectar desde claude.ai → Settings → Connected Apps → Notion |
 
-## Plugins
+### Skill global vault-save
 
-Estos plugins de Obsidian son necesarios para que el sistema funcione completo:
+```bash
+# Copiar desde el repo del starter kit
+cp skills/vault-save.md ~/.claude/commands/vault-save.md
+# Editar y reemplazar {{VAULT_PATH}} con la ruta real del vault
+```
 
-| Plugin | Para qué | Link |
-|--------|----------|------|
-| [Dataview](https://github.com/blacksmithgu/obsidian-dataview) | Queries dinámicas en el Dashboard | Community plugins |
-| [Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) | Gestión avanzada de tareas | Community plugins |
-| [Templater](https://github.com/SilentVoid13/Templater) | Templates con lógica | Community plugins |
-| [Calendar](https://github.com/liamcain/obsidian-calendar-plugin) | Vista de calendario | Community plugins |
-| [Periodic Notes](https://github.com/liamcain/obsidian-periodic-notes) | Notas periódicas automáticas | Community plugins |
-| [QuickAdd](https://github.com/chhoumann/quickadd) | Macros y captura rápida | Community plugins |
-| [Git](https://github.com/Vinzent03/obsidian-git) | Auto-backup a GitHub | Community plugins |
+### Git backup
 
-La guía completa de configuración de plugins está en `System/plugin-setup-guide.md` dentro del vault.
+```bash
+cd ~/Obsidian/Work
+git init && git add -A && git commit -m "Initial vault"
+gh repo create my-vault --private --source=. --push
+# Después configurar el plugin Obsidian Git para auto-commit cada 30 min
+```
+
+### kepano/obsidian-skills (opcional)
+
+```bash
+git clone https://github.com/kepano/obsidian-skills.git /tmp/obsidian-skills
+cp /tmp/obsidian-skills/commands/*.md ~/Obsidian/Work/.claude/commands/
+rm -rf /tmp/obsidian-skills
+```
+
+La guía completa de configuración está en `System/plugin-setup-guide.md` dentro del vault.
+También podés correr `/setup-guide` en Claude Code para un asistente interactivo.
 
 ## Documentation
 
 - **[Guía Completa](docs/guia-completa.md)** — Instalación, configuración, uso, troubleshooting, y más
+- **[Presentación de Onboarding](docs/presentacion-onboarding.md)** — Material para presentar al equipo
 - **System/plugin-setup-guide.md** — Paso a paso para instalar cada plugin
 - **System/architecture-diagram.md** — Diagrama del sistema
 - **Quick Reference.md** — Cheat sheet de comandos y convenciones
@@ -152,15 +191,8 @@ PRs welcome. Si tenés ideas para nuevos slash commands, templates, o mejoras al
 
 1. Fork el repo
 2. Creá un branch (`git checkout -b feature/mi-feature`)
-3. Commit con mensaje descriptivo
+3. Corré `bash scripts/smoke-test.sh` para validar
 4. Push y abrí un PR
-
-### Ideas para contribuir
-- Nuevos slash commands
-- Templates para casos de uso específicos
-- Mejoras al Dashboard
-- Integraciones con otros MCPs
-- Traducciones (el vault está en español argentino, las guías también)
 
 ## License
 

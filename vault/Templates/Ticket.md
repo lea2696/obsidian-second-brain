@@ -10,7 +10,7 @@ tags: [ticket]
 <%*
 const project = tp.frontmatter.project;
 const title = await tp.system.prompt("Ticket title");
-const slug = title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const fileName = "TICKET-" + slug;
 await tp.file.rename(fileName);
 await tp.file.move("01-Projects/" + project + "/tickets/" + fileName);

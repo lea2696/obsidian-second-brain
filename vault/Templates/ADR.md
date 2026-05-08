@@ -10,11 +10,14 @@ tags: [adr, decision]
 const project = tp.frontmatter.project;
 const title = await tp.system.prompt("Decision title");
 
-// Count existing ADRs to generate number
-const files = app.vault.getFiles().filter(f => f.path.includes("decisions/ADR-"));
-const num = String(files.length + 1).padStart(3, "0");
+// Count existing ADRs in this project only (not globally)
+const projectDecisionsPath = "01-Projects/" + project + "/decisions";
+const allFiles = app.vault.getFiles();
+const projectADRs = allFiles.filter(f => f.path.startsWith(projectDecisionsPath + "/") && f.name.startsWith("ADR-"));
+const num = String(projectADRs.length + 1).padStart(3, "0");
 
-const fileName = "ADR-" + num + "-" + title.toLowerCase().replace(/\s+/g, "-");
+const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const fileName = "ADR-" + num + "-" + slug;
 await tp.file.rename(fileName);
 await tp.file.move("01-Projects/" + project + "/decisions/" + fileName);
 -%>

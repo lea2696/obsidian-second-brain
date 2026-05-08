@@ -8,7 +8,8 @@ tags: [meeting]
 <%*
 const project = tp.frontmatter.project;
 const topic = await tp.system.prompt("Meeting topic");
-const fileName = tp.date.now("YYYY-MM-DD") + "-" + topic.toLowerCase().replace(/\s+/g, "-");
+const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const fileName = tp.date.now("YYYY-MM-DD") + "-" + slug;
 await tp.file.rename(fileName);
 await tp.file.move("01-Projects/" + project + "/meetings/" + fileName);
 -%>
@@ -20,9 +21,19 @@ await tp.file.move("01-Projects/" + project + "/meetings/" + fileName);
 
 ## Attendees
 <%*
-const teamMembers = [{{TEAM_MEMBERS}}];
-for (const member of teamMembers) {
-  tR += "- " + member + "\n";
+// Team members — setup.sh populates this array via managed block.
+// If empty, the section renders without names (add them manually).
+/* eslint-disable */
+<!-- BEGIN MANAGED TEAM_MEMBERS -->
+const teamMembers = [];
+<!-- END MANAGED TEAM_MEMBERS -->
+/* eslint-enable */
+if (teamMembers.length > 0) {
+  for (const member of teamMembers) {
+    tR += "- " + member + "\n";
+  }
+} else {
+  tR += "- \n";
 }
 -%>
 

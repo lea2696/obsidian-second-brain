@@ -22,9 +22,19 @@ await tp.file.rename(fileName);
 
 ## Team Updates
 <%*
-const teamMembers = [{{TEAM_MEMBERS}}];
-for (const member of teamMembers) {
-  tR += "### " + member + "\n- \n\n";
+// Team members — setup.sh populates this array via managed block.
+// If empty, the section renders a single placeholder entry.
+/* eslint-disable */
+<!-- BEGIN MANAGED TEAM_MEMBERS -->
+const teamMembers = [];
+<!-- END MANAGED TEAM_MEMBERS -->
+/* eslint-enable */
+if (teamMembers.length > 0) {
+  for (const member of teamMembers) {
+    tR += "### " + member + "\n- \n\n";
+  }
+} else {
+  tR += "### (add team members)\n- \n\n";
 }
 -%>
 

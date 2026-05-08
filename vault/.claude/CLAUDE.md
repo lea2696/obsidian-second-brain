@@ -23,11 +23,15 @@ System/            → Guías, configuración, diagramas
 
 ## Active Projects
 
-{{PROJECTS}}
+<!-- BEGIN MANAGED PROJECTS -->
+- No hay proyectos configurados. Usá /init para crear uno.
+<!-- END MANAGED PROJECTS -->
 
 ## Team Members
 
-{{TEAM_MEMBERS}}
+<!-- BEGIN MANAGED TEAM -->
+- (no team members configurados)
+<!-- END MANAGED TEAM -->
 
 ## Slash Commands Available
 
@@ -43,6 +47,7 @@ System/            → Guías, configuración, diagramas
 | `/wrapup` | Resumen de fin de día |
 | `/notion-sync` | Sincronizar una nota con Notion |
 | `/init` | Crear un nuevo proyecto con estructura completa |
+| `/setup-guide` | Asistente de onboarding y configuración manual |
 
 ## Templates (Templater)
 
@@ -85,7 +90,7 @@ Use standard Obsidian Tasks format:
 
 ## MCP Servers
 
-- **obsidian**: Read/write/search notes in this vault
+- **obsidian**: Read/write/search notes in this vault (if configured)
 - **granola**: Import meeting transcriptions (if configured)
 - **notion**: Sync content with Notion workspace (if configured)
 

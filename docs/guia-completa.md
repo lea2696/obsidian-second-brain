@@ -12,12 +12,13 @@
 4. [Instalación](#instalación)
 5. [Configuración de Obsidian](#configuración-de-obsidian)
 6. [Configuración de MCPs](#configuración-de-mcps)
-7. [Cómo usar el sistema](#cómo-usar-el-sistema)
-8. [Ejemplo de día completo](#ejemplo-de-día-completo)
-9. [Git backup](#git-backup)
-10. [Kepano obsidian-skills](#kepano-obsidian-skills)
-11. [Troubleshooting](#troubleshooting)
-12. [Next steps](#next-steps)
+7. [Skills globales y extras](#skills-globales-y-extras)
+8. [Cómo usar el sistema](#cómo-usar-el-sistema)
+9. [Ejemplo de día completo](#ejemplo-de-día-completo)
+10. [Git backup](#git-backup)
+11. [Kepano obsidian-skills](#kepano-obsidian-skills)
+12. [Troubleshooting](#troubleshooting)
+13. [Next steps](#next-steps)
 
 ---
 
@@ -55,7 +56,7 @@ Templates/         → Templates de Templater
 System/            → Guías y configuración
 ```
 
-### 10 Slash Commands para Claude Code
+### 11 Slash Commands para Claude Code
 | Command | Qué hace |
 |---------|----------|
 | `/today` | Crea o abre la daily note de hoy |
@@ -68,6 +69,7 @@ System/            → Guías y configuración
 | `/wrapup` | Resumen de fin de día |
 | `/notion-sync` | Sincronizar una nota con Notion |
 | `/init` | Crear un nuevo proyecto con estructura |
+| `/setup-guide` | Asistente de onboarding y configuración |
 
 ### 6 Templates de Templater
 - Meeting — con project suggester dinámico
@@ -87,7 +89,7 @@ Un archivo que muestra en vivo:
 - Decisiones recientes
 - Stats rápidas
 
-### Skills globales
+### Skills globales (instalación manual)
 - `vault-save` — guardá notas en el vault desde cualquier proyecto/repo
 - Skill para Claude Desktop app
 
@@ -120,7 +122,6 @@ Antes de arrancar necesitás tener instalado:
 
 ```bash
 # Verificar que tenés todo
-obsidian --version  # o verificá que la app está instalada
 claude --version
 git --version
 node --version
@@ -149,10 +150,22 @@ El script te va a preguntar:
 2. **Dónde crear el vault** — default: `~/Obsidian/Work`
 3. **Proyectos activos** — separados por coma (ej: `endeavor, meli, reader-copilot`)
 4. **Team members** — separados por coma (opcional)
-5. **MCPs** — cuáles querés configurar
-6. **Skills adicionales** — kepano/obsidian-skills y vault-save global
 
-Al final te muestra un resumen de todo lo que creó.
+Al final te muestra un resumen de lo que creó y los próximos pasos manuales.
+
+**Qué hace el script:**
+- Copia `vault/` al destino elegido
+- Crea la estructura de carpetas por proyecto
+- Personaliza CLAUDE.md con tu nombre, proyectos, y equipo
+- Configura los templates con los nombres de tu equipo
+
+**Qué NO hace el script:**
+- No configura MCPs
+- No edita `~/.claude/settings.json`
+- No instala plugins de Obsidian
+- No inicializa Git
+- No instala skills globales
+- No requiere Python, Node, ni ninguna dependencia externa
 
 ### Opción B: Setup manual
 
@@ -170,31 +183,18 @@ cp -R vault/ ~/Obsidian/Work/
 mkdir -p ~/Obsidian/Work/01-Projects/mi-proyecto/{meetings,prds,dailys,planning,decisions,tickets}
 
 # 4. Editar CLAUDE.md
-# Abrí ~/Obsidian/Work/.claude/CLAUDE.md y reemplazá:
-# {{USER_NAME}} → tu nombre
-# {{PROJECTS}} → lista de proyectos
-# {{TEAM_MEMBERS}} → lista de team members
+# Abrí ~/Obsidian/Work/.claude/CLAUDE.md y:
+# - Reemplazá {{USER_NAME}} con tu nombre
+# - Completá los bloques MANAGED PROJECTS y MANAGED TEAM
 
-# 5. Editar templates
+# 5. Editar templates (opcional)
 # En Templates/Meeting.md y Templates/Daily_Standup.md
-# Reemplazá {{TEAM_MEMBERS}} con los nombres de tu equipo entre comillas
-# Ejemplo: "Sandy", "Helen", "Carla"
-
-# 6. Configurar MCPVault
-# Agregá a ~/.claude/settings.json:
-# {
-#   "mcpServers": {
-#     "obsidian": {
-#       "command": "npx",
-#       "args": ["-y", "obsidian-mcp", "~/Obsidian/Work"]
-#     }
-#   }
-# }
-
-# 7. (Opcional) Instalar vault-save global
-cp skills/vault-save.md ~/.claude/commands/vault-save.md
-# Editá el archivo y reemplazá {{VAULT_PATH}} con la ruta de tu vault
+# Buscá el bloque MANAGED TEAM_MEMBERS y editá el array de JavaScript
 ```
+
+### Idempotencia
+
+El script se puede correr varias veces sin romper nada. Los bloques administrados (`<!-- BEGIN MANAGED ... -->` / `<!-- END MANAGED ... -->`) se reemplazan correctamente en cada ejecución.
 
 ---
 
@@ -316,7 +316,7 @@ Primero tenés que habilitar community plugins:
 3. **Apagarlo (OFF)**
 4. Periodic Notes reemplaza esta funcionalidad y es más configurable
 
-### Plugin 6: QuickAdd
+### Plugin 6: QuickAdd (opcional)
 
 **Qué hace:** Macros y captura rápida desde el command palette.
 
@@ -325,15 +325,7 @@ Primero tenés que habilitar community plugins:
 2. Buscar "QuickAdd" (por Christian B. B. Houmann)
 3. Install → Enable
 
-**Configurar (opcional):**
-Podés crear macros para acciones frecuentes. Ejemplo — macro de captura rápida:
-1. Settings → QuickAdd
-2. Nombre: "Quick Capture"
-3. Type: Template
-4. Template Path: `Templates/Personal_Daily.md`
-5. Activar como command para acceso desde Cmd+P
-
-### Plugin 7: Git (Obsidian Git)
+### Plugin 7: Git — Obsidian Git (opcional)
 
 **Qué hace:** Auto-commit y push a GitHub cada X minutos.
 
@@ -341,6 +333,8 @@ Podés crear macros para acciones frecuentes. Ejemplo — macro de captura rápi
 1. Settings → Community plugins → Browse
 2. Buscar "Obsidian Git" (por Vinzent)
 3. Install → Enable
+
+**Pre-requisito:** El vault necesita tener Git inicializado y un remote. Ver la sección [Git backup](#git-backup).
 
 **Configurar:**
 1. Settings → Obsidian Git
@@ -350,71 +344,40 @@ Podés crear macros para acciones frecuentes. Ejemplo — macro de captura rápi
 5. **Push on backup:** ON
 6. **Pull updates on startup:** ON
 
-**Pre-requisito:** El vault necesita tener Git inicializado y un remote. Ver la sección [Git backup](#git-backup).
-
 ---
 
 ## Configuración de MCPs
 
-Los MCP (Model Context Protocol) servers conectan a Claude con fuentes de datos externas.
+Los MCP (Model Context Protocol) servers conectan a Claude con fuentes de datos externas. Se configuran manualmente en la terminal.
 
-### MCPVault — Obsidian MCP (obligatorio)
+### Obsidian MCP (recomendado)
 
 Este MCP le da a Claude Code acceso de lectura y escritura al vault. Sin esto, los slash commands que leen el vault no van a funcionar desde otros directorios.
 
-**Si corriste setup.sh**, ya está configurado.
-
-**Configuración manual:**
-
 ```bash
-# Verificar si ya está configurado
-cat ~/.claude/settings.json
-
-# Si no tiene el MCP, agregalo:
-# Editá ~/.claude/settings.json y agregá dentro de "mcpServers":
+claude mcp add obsidian -- npx -y obsidian-mcp /path/to/tu/vault
 ```
 
-```json
-{
-  "mcpServers": {
-    "obsidian": {
-      "command": "npx",
-      "args": ["-y", "obsidian-mcp", "/path/to/tu/vault"]
-    }
-  }
-}
-```
+Reemplazá `/path/to/tu/vault` con la ruta real (ej: `~/Obsidian/Work`).
 
 **Verificar:**
 ```bash
-# Abrí Claude Code en cualquier directorio
+# Verificá que está configurado
+claude mcp list
+
+# Probá en Claude Code desde cualquier directorio:
 claude
-# Escribí algo que acceda al vault:
-# "list the files in my vault's 01-Projects folder"
+> "list the files in my vault's 01-Projects folder"
 ```
 
-### Granola MCP (recomendado)
+### Granola MCP (opcional)
 
 Granola captura y transcribe meetings automáticamente. El MCP te permite importar esas transcripciones directamente al vault.
 
 **Prerequisito:** Tener Granola instalado y funcionando (https://granola.ai).
 
-**Configurar:**
 ```bash
-# Opción 1: Via claude mcp add
 claude mcp add granola -- npx -y @anthropic-ai/claude-code-mcp-server --server=granola
-
-# Opción 2: Manual en settings.json
-# Agregá a mcpServers:
-```
-
-```json
-{
-  "granola": {
-    "command": "npx",
-    "args": ["-y", "@anthropic-ai/claude-code-mcp-server", "--server=granola"]
-  }
-}
 ```
 
 **Uso:**
@@ -422,7 +385,7 @@ claude mcp add granola -- npx -y @anthropic-ai/claude-code-mcp-server --server=g
 - Cuando te pregunte los detalles, pedile que busque la transcripción en Granola
 - Claude va a importar la transcripción y crear la nota formateada
 
-### Notion MCP (recomendado)
+### Notion MCP (opcional)
 
 Notion MCP te permite leer y escribir en tu workspace de Notion.
 
@@ -435,19 +398,20 @@ Notion MCP te permite leer y escribir en tu workspace de Notion.
 **En Claude Code:**
 El MCP de Notion funciona automáticamente una vez conectado. Usá `/notion-sync` para sincronizar notas.
 
+---
+
+## Skills globales y extras
+
 ### Skill global: vault-save
 
 La skill `vault-save` te permite guardar notas en el vault desde cualquier proyecto o repositorio. Es especialmente útil cuando estás trabajando en código y querés documentar algo.
 
-**Si corriste setup.sh con la opción de instalar vault-save**, ya está configurada.
-
-**Configuración manual:**
 ```bash
-# Copiar la skill
+# 1. Copiar la skill desde el repo del starter kit
 cp skills/vault-save.md ~/.claude/commands/vault-save.md
 
-# Editar y reemplazar el path del vault
-# Buscá {{VAULT_PATH}} y reemplazalo con la ruta real
+# 2. Editar y reemplazar el path del vault
+# Buscá {{VAULT_PATH}} y reemplazalo con la ruta real (ej: ~/Obsidian/Work)
 ```
 
 **Uso:**
@@ -467,7 +431,15 @@ Para usar el sistema desde la Claude Desktop app, podés agregar la skill de vau
 3. Copiá el contenido de `assets/obsidian-vault-save-skill.md`
 4. Guardá
 
-Ahora podés pedirle a Claude Desktop que guarde cosas en tu vault.
+### /setup-guide — Asistente de configuración
+
+Desde dentro del vault, podés correr `/setup-guide` en Claude Code. Este comando te muestra:
+- Estado de la estructura del vault
+- Checklist de plugins pendientes
+- Instrucciones de MCPs
+- Extras opcionales
+
+No modifica archivos — solo te guía paso a paso.
 
 ---
 
@@ -510,7 +482,7 @@ Crea una nota de meeting completa con:
 # Te pregunta: ¿Para qué proyecto? ¿Cuál es el tema?
 ```
 
-**Tip:** Si tenés Granola, después del meeting pedile a Claude que importe la transcripción.
+**Tip:** Si tenés Granola configurado, después del meeting pedile a Claude que importe la transcripción.
 
 ### /ticket — Crear ticket
 
@@ -549,7 +521,7 @@ Recorre las notas del inbox y te ayuda a moverlas a su lugar definitivo.
 
 ### /decision — ADR
 
-Crea un Architecture Decision Record completo.
+Crea un Architecture Decision Record completo. La numeración es por proyecto (no global).
 
 **Cuándo usarlo:** Cuando tomás una decisión técnica importante que querés documentar.
 
@@ -564,8 +536,6 @@ Crea un Architecture Decision Record completo.
 
 Muestra un resumen del estado actual: inbox, tareas, proyectos, actividad reciente.
 
-**Cuándo usarlo:** Para tener un panorama rápido sin abrir Obsidian.
-
 ```
 > /status
 ```
@@ -574,17 +544,13 @@ Muestra un resumen del estado actual: inbox, tareas, proyectos, actividad recien
 
 Genera un resumen del día: qué hiciste, qué quedó pendiente, qué viene mañana.
 
-**Cuándo usarlo:** Al cerrar el día, como último comando.
-
 ```
 > /wrapup
 ```
 
 ### /notion-sync — Sync con Notion
 
-Sincroniza una nota o proyecto con Notion.
-
-**Cuándo usarlo:** Cuando necesitás compartir información con el equipo en Notion.
+Sincroniza una nota o proyecto con Notion. Requiere Notion MCP configurado.
 
 ```
 > /notion-sync
@@ -595,18 +561,22 @@ Sincroniza una nota o proyecto con Notion.
 
 Crea un proyecto nuevo con toda la estructura de carpetas.
 
-**Cuándo usarlo:** Cuando arranca un proyecto nuevo.
-
 ```
 > /init
 # Te pregunta: nombre del proyecto, descripción
 ```
 
+### /setup-guide — Asistente de configuración
+
+Te guía por la configuración manual post-setup. No modifica archivos.
+
+```
+> /setup-guide
+```
+
 ### /vault-save — Guardar desde otro repo (global)
 
-Guarda una nota en el vault desde cualquier proyecto o repo.
-
-**Cuándo usarlo:** Cuando estás programando y querés documentar algo.
+Guarda una nota en el vault desde cualquier proyecto o repo. Requiere instalación manual de la skill global.
 
 ```
 # Desde cualquier repo:
@@ -629,15 +599,14 @@ Guarda una nota en el vault desde cualquier proyecto o repo.
 
 ### Dashboard
 
-El Dashboard (Dashboard.md) es tu homepage. Mostra:
+El Dashboard (Dashboard.md) es tu homepage. Muestra:
 - Inbox pendiente
 - Tareas abiertas y vencidas
 - Meetings y tickets recientes
 - Stats del vault
 
 **Configurar como homepage:**
-1. Settings → Appearance
-2. O usá el plugin "Homepage" (opcional)
+1. Settings → Appearance → o usá el plugin "Homepage" (opcional)
 
 ---
 
@@ -716,7 +685,7 @@ Va al inbox para procesar después.
 - 1 captura procesada
 - 1 ADR documentado
 - 1 wrapup con el resumen
-- Auto-backup a GitHub cada 30 min
+- Auto-backup a GitHub cada 30 min (si configuraste Git)
 
 ---
 
@@ -726,8 +695,6 @@ Va al inbox para procesar después.
 
 ```bash
 cd ~/Obsidian/Work  # o donde esté tu vault
-
-# Si el setup no lo inicializó
 git init
 git add -A
 git commit -m "Initial vault setup"
@@ -758,8 +725,6 @@ Una vez que el vault tiene un remote:
 
 ### .gitignore recomendado para el vault
 
-El setup crea este .gitignore automáticamente:
-
 ```
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
@@ -786,9 +751,6 @@ Skills adicionales que complementan los slash commands de este starter kit:
 
 ### Instalación
 
-**Si corriste setup.sh** y elegiste instalar obsidian-skills, ya están en `.claude/commands/`.
-
-**Manual:**
 ```bash
 git clone https://github.com/kepano/obsidian-skills.git /tmp/obsidian-skills
 cp /tmp/obsidian-skills/commands/*.md ~/Obsidian/Work/.claude/commands/
@@ -852,18 +814,15 @@ Las skills aparecen como slash commands adicionales en Claude Code cuando estás
 3. Corré `ls .claude/commands/` para verificar
 4. Si usás la skill global vault-save, verificá que `~/.claude/commands/vault-save.md` existe
 
-### MCPVault no conecta
+### Obsidian MCP no conecta
 
 **Problema:** Claude Code no puede leer el vault vía MCP.
 **Solución:**
-1. Verificá `~/.claude/settings.json`:
-   ```bash
-   cat ~/.claude/settings.json
-   ```
-2. Verificá que el path del vault es correcto y existe
-3. Verificá que `npx` está disponible (`which npx`)
-4. Probá manualmente: `npx -y obsidian-mcp ~/Obsidian/Work`
-5. Reiniciá Claude Code después de modificar settings.json
+1. Verificá que el MCP está configurado: `claude mcp list`
+2. Si no aparece: `claude mcp add obsidian -- npx -y obsidian-mcp /path/to/vault`
+3. Verificá que el path del vault es correcto y existe
+4. Verificá que `npx` está disponible (`which npx`)
+5. Reiniciá Claude Code después de agregar el MCP
 
 ### El Dashboard está vacío
 

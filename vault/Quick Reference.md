@@ -19,6 +19,7 @@ tags: [system, reference]
 | `/wrapup` | Resumen de fin de día | Al cerrar el día |
 | `/notion-sync` | Sync con Notion | Cuando necesitás compartir algo |
 | `/init` | Crea proyecto nuevo | Cuando arranca un proyecto |
+| `/setup-guide` | Asistente de configuración | Para revisar qué falta configurar |
 | `/vault-save` | Guarda en vault (global) | Desde cualquier repo |
 
 ## Estructura de Carpetas
@@ -87,6 +88,12 @@ tags: [tag1, tag2]
 | `[[` | Crear wikilink |
 | `Cmd + T` | Nueva tab |
 | `Cmd + Click` | Abrir link en nueva tab |
+
+## Configuración manual post-setup
+
+Corré `/setup-guide` en Claude Code para ver qué falta configurar, o consultá:
+- [[plugin-setup-guide]] — Plugins de Obsidian
+- [[guia-obsidian-second-brain]] — Guía de uso diario
 
 ## Tips
 
