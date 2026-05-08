@@ -100,7 +100,7 @@ info "El vault se creará en: ${VAULT_PATH}"
 # ============================================================================
 header "Paso 3/4 — Proyectos activos"
 printf "Ingresá los nombres de tus proyectos activos separados por coma.\n"
-printf "Ejemplo: ${CYAN}endeavor, meli, reader-copilot${NC}\n\n"
+printf "Ejemplo: ${CYAN}project-alpha, mobile-app, api-v2${NC}\n\n"
 read -rp "Proyectos (Enter para saltar): " PROJECTS_RAW
 
 # Parse and validate projects
@@ -132,7 +132,7 @@ fi
 # ============================================================================
 header "Paso 4/4 — Team members"
 printf "Ingresá los nombres de tu equipo separados por coma (opcional).\n"
-printf "Ejemplo: ${CYAN}Sandy, Helen, Carla, Mauricio${NC}\n\n"
+printf "Ejemplo: ${CYAN}Ana, Carlos, María, Diego${NC}\n\n"
 read -rp "Team members (Enter para saltar): " TEAM_RAW
 
 TEAM_MEMBERS=()

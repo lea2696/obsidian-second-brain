@@ -148,7 +148,7 @@ cd obsidian-second-brain
 El script te va a preguntar:
 1. **Tu nombre** — se usa en CLAUDE.md
 2. **Dónde crear el vault** — default: `~/Obsidian/Work`
-3. **Proyectos activos** — separados por coma (ej: `endeavor, meli, reader-copilot`)
+3. **Proyectos activos** — separados por coma (ej: `project-alpha, mobile-app, api-v2`)
 4. **Team members** — separados por coma (opcional)
 
 Al final te muestra un resumen de lo que creó y los próximos pasos manuales.
@@ -802,8 +802,8 @@ Las skills aparecen como slash commands adicionales en Claude Code cuando estás
 **Problema:** Los nombres de attendees en meetings aparecen como tareas incompletas.
 **Solución:**
 - En las meeting notes, listá attendees como texto plano, NO como checkboxes
-- Correcto: `- Sandy` (sin checkbox)
-- Incorrecto: `- [ ] Sandy` (Tasks lo interpreta como tarea)
+- Correcto: `- Ana` (sin checkbox)
+- Incorrecto: `- [ ] Ana` (Tasks lo interpreta como tarea)
 
 ### Los slash commands no aparecen en Claude Code
 
